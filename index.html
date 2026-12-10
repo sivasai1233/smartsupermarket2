@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreshPulse — Smart Supermarket</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #334155;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --accent: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: rgba(30, 41, 59, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span.logo {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #0f172a;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    nav.tabs {
+      display: flex;
+      gap: 0.5rem;
+      background: var(--bg);
+      padding: 0.3rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    nav.tabs button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.5rem 1rem;
+      border-radius: 7px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    nav.tabs button.active {
+      background: var(--primary);
+      color: #0f172a;
+    }
+
+    .badge {
+      background: rgba(15, 23, 42, 0.25);
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    main {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      flex: 1;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* Controls Bar */
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      .controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    input[type="text"], input[type="number"], select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.65rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .chip.active, .chip:hover {
+      border-color: var(--primary);
+      color: var(--text);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    /* Checklist Drawer */
+    .checklist-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .checklist-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .checklist-input-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .checklist-input-row input {
+      flex: 1;
+    }
+
+    .checklist-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .check-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+    }
+
+    .check-pill.done {
+      opacity: 0.55;
+      text-decoration: line-through;
+    }
+
+    /* Product Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .emoji-icon {
+      font-size: 2rem;
+      background: var(--bg);
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+    }
+
+    .aisle-tag {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    .card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.25rem;
+    }
+
+    .price {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stock {
+      font-size: 0.78rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .stock.ok { background: rgba(16, 185, 129, 0.15); color: var(--primary); }
+    .stock.low { background: rgba(245, 158, 11, 0.15); color: var(--warn); }
+    .stock.out { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+
+    button.btn {
+      background: var(--primary);
+      color: #0f172a;
+      border: none;
+      padding: 0.55rem 0.9rem;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    button.btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    button.btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    button.btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    button.btn-secondary:hover {
+      background: #475569;
+    }
+
+    /* Cart & Checkout */
+    .cart-layout {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 850px) {
+      .cart-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+
+    .cart-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem 0;
+      border-bottom: 1px solid var(--border);
+      gap: 1rem;
+    }
+
+    .cart-item:last-child {
+      border-bottom: none;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .qty-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.65rem;
+      color: var(--muted);
+    }
+
+    .summary-line.total {
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+      margin-top: 0.75rem;
+      color: var(--text);
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .alert-box {
+      padding: 0.75rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent);
+    }
+
+    .alert-box.over-budget {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    /* Inventory Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .receipt-box {
+      background: #0b1120;
+      border: 1px dashed var(--primary);
+      padding: 1rem;
+      border-radius: 8px;
+      font-family: monospace;
+      white-space: pre-wrap;
+      font-size: 0.85rem;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo">FP</span>
+      <span>FreshPulse Smart Supermarket</span>
+    </div>
+    <nav class="tabs">
+      <button class="active" data-tab="shop">Shop & Catalog</button>
+      <button data-tab="cart">Smart Cart <span class="badge" id="cart-badge">0</span></button>
+      <button data-tab="inventory">Shelf Telemetry <span class="badge" id="low-badge">0</span></button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- SHOP VIEW -->
+    <section id="view-shop" class="view active">
+      <div class="checklist-box">
+        <div class="checklist-header">
+          <strong>Smart Shopping Checklist (Auto-Matches Aisles)</strong>
+          <span class="meta" id="checklist-status">0 items</span>
+        </div>
+        <div class="checklist-input-row">
+          <input type="text" id="checklist-input" placeholder="Add needed item (e.g. Milk, Apples, Bread, Coffee)..." />
+          <button class="btn" id="add-check-btn">Add Item</button>
+        </div>
+        <div class="checklist-items" id="checklist-items"></div>
+      </div>
+
+      <div class="controls">
+        <input type="text" id="search-input" placeholder="Search by product, SKU, category, or aisle..." />
+        <select id="sort-select">
+          <option value="featured">Sort: Featured</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="aisle">Aisle Order</option>
+        </select>
+        <input type="number" id="budget-input" placeholder="Budget Cap ($)" min="1" step="1" value="60" style="width: 145px;" title="Set Shopping Budget Cap ($)" />
+      </div>
+
+      <div class="chips" id="category-chips"></div>
+      <div class="grid" id="product-grid"></div>
+    </section>
+
+    <!-- CART VIEW -->
+    <section id="view-cart" class="view">
+      <div class="cart-layout">
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+            <h2>Smart Cart Items</h2>
+            <button class="btn btn-secondary" id="rfid-scan-btn">+ Simulate RFID Scan</button>
+          </div>
+          <div id="cart-list"></div>
+        </div>
+
+        <div class="panel">
+          <h2 style="margin-bottom:1rem;">Live Checkout</h2>
+          <div id="budget-alert" class="alert-box">Budget cap set to $60.00</div>
+          <div id="route-hint" class="alert-box">Optimal Aisle Route: —</div>
+
+          <div class="summary-line"><span>Subtotal</span><span id="sub-val">$0.00</span></div>
+          <div class="summary-line"><span>Smart Eco-Bag Fee</span><span id="bag-val">$0.00</span></div>
+          <div class="summary-line"><span>Estimated Tax (6%)</span><span id="tax-val">$0.00</span></div>
+          <div class="summary-line total"><span>Total</span><span id="tot-val">$0.00</span></div>
+
+          <button class="btn" id="checkout-btn" style="width:100%; margin-top:1rem; padding:0.8rem;" disabled>
+            Complete Express Checkout
+          </button>
+
+          <div id="receipt-area" style="display:none;">
+            <div class="receipt-box" id="receipt-text"></div>
+            <button class="btn btn-secondary" id="copy-receipt-btn" style="width:100%; margin-top:0.5rem;">Copy Digital Receipt</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INVENTORY VIEW -->
+    <section id="view-inventory" class="view">
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem;">
+          <div>
+            <h2>Smart Shelf Weight & Stock Telemetry</h2>
+            <p class="meta">Real-time shelf sensor inventory synced with shopper carts</p>
+          </div>
+          <button class="btn" id="restock-all-btn">Batch Restock Low Items</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Product</th>
+                <th>Aisle</th>
+                <th>Price</th>
+                <th>Shelf Stock</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const PRODUCTS = [
+      { id: 1, sku: "FP-101", name: "Organic Honeycrisp Apples", category: "Produce", aisle: "A1", price: 4.49, stock: 18, emoji: "🍎" },
+      { id: 2, sku: "FP-102", name: "Hass Avocados (4-Pack)", category: "Produce", aisle: "A1", price: 5.29, stock: 6, emoji: "🥑" },
+      { id: 3, sku: "FP-103", name: "Baby Spinach Greens", category: "Produce", aisle: "A2", price: 3.49, stock: 12, emoji: "🥬" },
+      { id: 4, sku: "FP-201", name: "Whole Organic Milk (1 Gal)", category: "Dairy", aisle: "B1", price: 4.99, stock: 4, emoji: "🥛" },
+      { id: 5, sku: "FP-202", name: "Free-Range Brown Eggs (12ct)", category: "Dairy", aisle: "B1", price: 5.79, stock: 14, emoji: "🥚" },
+      { id: 6, sku: "FP-203", name: "Greek Vanilla Yogurt", category: "Dairy", aisle: "B2", price: 3.99, stock: 9, emoji: "🍨" },
+      { id: 7, sku: "FP-301", name: "Artisan Sourdough Loaf", category: "Bakery", aisle: "C1", price: 4.50, stock: 5, emoji: "🍞" },
+      { id: 8, sku: "FP-302", name: "Butter Croissants (4ct)", category: "Bakery", aisle: "C1", price: 5.49, stock: 11, emoji: "🥐" },
+      { id: 9, sku: "FP-401", name: "Colombian Roast Coffee Beans", category: "Beverages", aisle: "D3", price: 11.99, stock: 8, emoji: "☕" },
+      { id: 10, sku: "FP-402", name: "Cold-Pressed Orange Juice", category: "Beverages", aisle: "D1", price: 4.79, stock: 15, emoji: "🍊" },
+      { id: 11, sku: "FP-501", name: "Extra Virgin Olive Oil", category: "Pantry", aisle: "E2", price: 13.49, stock: 7, emoji: "🫒" },
+      { id: 12, sku: "FP-502", name: "Italian Bronze-Die Pasta", category: "Pantry", aisle: "E1", price: 2.89, stock: 22, emoji: "🍝" }
+    ];
+
+    let state = {
+      products: JSON.parse(JSON.stringify(PRODUCTS)),
+      cart: {},
+      category: "All",
+      search: "",
+      sort: "featured",
+      budget: 60,
+      checklist: [
+        { text: "Milk", done: false },
+        { text: "Apples", done: false },
+        { text: "Sourdough", done: false }
+      ]
+    };
+
+    // Navigation
+    document.querySelectorAll("nav.tabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("view-" + btn.dataset.tab).classList.add("active");
+        renderAll();
+      });
+    });
+
+    // Categories
+    const categories = ["All", ...new Set(PRODUCTS.map(p => p.category))];
+    function renderCategories() {
+      const container = document.getElementById("category-chips");
+      container.innerHTML = categories.map(cat => `
+        <button class="chip ${state.category === cat ? "active" : ""}" onclick="setCategory('${cat}')">${cat}</button>
+      `).join("");
+    }
+
+    window.setCategory = (cat) => {
+      state.category = cat;
+      renderAll();
+    };
+
+    // Checklist
+    function renderChecklist() {
+      const container = document.getElementById("checklist-items");
+      document.getElementById("checklist-status").textContent = `${state.checklist.filter(i => i.done).length}/${state.checklist.length} completed`;
+      container.innerHTML = state.checklist.map((item, idx) => {
+        const match = state.products.find(p => p.name.toLowerCase().includes(item.text.toLowerCase()));
+        const aisleInfo = match ? ` (Aisle ${match.aisle})` : "";
+        return `
+          <div class="check-pill ${item.done ? "done" : ""}">
+            <input type="checkbox" ${item.done ? "checked" : ""} onchange="toggleCheck(${idx})" />
+            <span>${item.text}<strong>${aisleInfo}</strong></span>
+            <button style="background:none;border:none;color:var(--muted);cursor:pointer;" onclick="removeCheck(${idx})">✕</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.toggleCheck = (idx) => {
+      state.checklist[idx].done = !state.checklist[idx].done;
+      renderChecklist();
+    };
+
+    window.removeCheck = (idx) => {
+      state.checklist.splice(idx, 1);
+      renderChecklist();
+    };
+
+    document.getElementById("add-check-btn").addEventListener("click", () => {
+      const input = document.getElementById("checklist-input");
+      const val = input.value.trim();
+      if (!val) return;
+      state.checklist.push({ text: val, done: false });
+      input.value = "";
+      renderChecklist();
+    });
+
+    // Cart Actions
+    window.addToCart = (id) => {
+      const prod = state.products.find(p => p.id === id);
+      if (!prod || prod.stock <= 0) return;
+      prod.stock -= 1;
+      state.cart[id] = (state.cart[id] || 0) + 1;
+
+      state.checklist.forEach(item => {
+        if (prod.name.toLowerCase().includes(item.text.toLowerCase())) {
+          item.done = true;
+        }
+      });
+      renderAll();
+    };
+
+    window.updateQty = (id, delta) => {
+      const prod = state.products.find(p => p.id === id);
+      const current = state.cart[id] || 0;
+      if (delta > 0 && prod.stock > 0) {
+        prod.stock -= 1;
+        state.cart[id] = current + 1;
+      } else if (delta < 0 && current > 0) {
+        prod.stock += 1;
+        state.cart[id] = current - 1;
+        if (state.cart[id] === 0) delete state.cart[id];
+      }
+      renderAll();
+    };
+
+    window.restockItem = (id, amount = 10) => {
+      const prod = state.products.find(p => p.id === id);
+      if (prod) prod.stock += amount;
+      renderAll();
+    };
+
+    document.getElementById("restock-all-btn").addEventListener("click", () => {
+      state.products.forEach(p => {
+        if (p.stock <= 6) p.stock += 12;
+      });
+      renderAll();
+    });
+
+    document.getElementById("rfid-scan-btn").addEventListener("click", () => {
+      const available = state.products.filter(p => p.stock > 0);
+      if (!available.length) return;
+      const randomProd = available[Math.floor(Math.random() * available.length)];
+      addToCart(randomProd.id);
+    });
+
+    // Search, Sort, Budget listeners
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      state.search = e.target.value.toLowerCase();
+      renderProducts();
+    });
+
+    document.getElementById("sort-select").addEventListener("change", (e) => {
+      state.sort = e.target.value;
+      renderProducts();
+    });
+
+    document.getElementById("budget-input").addEventListener("input", (e) => {
+      state.budget = parseFloat(e.target.value) || 0;
+      renderCart();
+    });
+
+    function renderProducts() {
+      let list = state.products.filter(p => {
+        const matchesCat = state.category === "All" || p.category === state.category;
+        const matchesSearch = !state.search ||
+          p.name.toLowerCase().includes(state.search) ||
+          p.sku.toLowerCase().includes(state.search) ||
+          p.category.toLowerCase().includes(state.search) ||
+          p.aisle.toLowerCase().includes(state.search);
+        return matchesCat && matchesSearch;
+      });
+
+      if (state.sort === "price-asc") list.sort((a, b) => a.price - b.price);
+      if (state.sort === "price-desc") list.sort((a, b) => b.price - a.price);
+      if (state.sort === "aisle") list.sort((a, b) => a.aisle.localeCompare(b.aisle));
+
+      const grid = document.getElementById("product-grid");
+      grid.innerHTML = list.map(p => {
+        const stockClass = p.stock === 0 ? "out" : p.stock <= 6 ? "low" : "ok";
+        const stockLabel = p.stock === 0 ? "Out of stock" : `${p.stock} on shelf`;
+        const inCart = state.cart[p.id] || 0;
+        return `
+          <div class="card">
+            <div>
+              <div class="card-top">
+                <div class="emoji-icon">${p.emoji}</div>
+                <span class="aisle-tag">Aisle ${p.aisle}</span>
+              </div>
+              <h3 style="margin-top:0.65rem;">${p.name}</h3>
+              <div class="meta">${p.category} • ${p.sku}</div>
+            </div>
+            <div>
+              <div class="price-row">
+                <span class="price">$${p.price.toFixed(2)}</span>
+                <span class="stock ${stockClass}">${stockLabel}</span>
+              </div>
+              <button class="btn" style="width:100%; margin-top:0.75rem;" ${p.stock === 0 ? "disabled" : ""} onclick="addToCart(${p.id})">
+                ${p.stock === 0 ? "Out of Stock" : inCart ? `Add Another (${inCart} in cart)` : "+ Add to Smart Cart"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCart() {
+      const entries = Object.entries(state.cart);
+      const totalQty = entries.reduce((sum, [, qty]) => sum + qty, 0);
+      document.getElementById("cart-badge").textContent = totalQty;
+
+      const listEl = document.getElementById("cart-list");
+      if (!entries.length) {
+        listEl.innerHTML = `<p class="meta">Your smart cart is empty. Scan an item or add from the catalog.</p>`;
+      } else {
+        listEl.innerHTML = entries.map(([id, qty]) => {
+          const p = state.products.find(item => item.id === Number(id));
+          return `
+            <div class="cart-item">
+              <div style="display:flex; align-items:center; gap:0.75rem;">
+                <span style="font-size:1.6rem;">${p.emoji}</span>
+                <div>
+                  <strong>${p.name}</strong>
+                  <div class="meta">Aisle ${p.aisle} • $${p.price.toFixed(2)} each</div>
+                </div>
+              </div>
+              <div class="qty-controls">
+                <button class="qty-btn" onclick="updateQty(${p.id}, -1)">-</button>
+                <strong>${qty}</strong>
+                <button class="qty-btn" onclick="updateQty(${p.id}, 1)" ${p.stock === 0 ? "disabled" : ""}>+</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const subtotal = entries.reduce((sum, [id, qty]) => {
+        const p = state.products.find(item => item.id === Number(id));
+        return sum + p.price * qty;
+      }, 0);
+      const bagFee = totalQty > 0 ? Math.ceil(totalQty / 5) * 0.10 : 0;
+      const tax = subtotal * 0.06;
+      const total = subtotal + bagFee + tax;
+
+      document.getElementById("sub-val").textContent = `$${subtotal.toFixed(2)}`;
+      document.getElementById("bag-val").textContent = `$${bagFee.toFixed(2)}`;
+      document.getElementById("tax-val").textContent = `$${tax.toFixed(2)}`;
+      document.getElementById("tot-val").textContent = `$${total.toFixed(2)}`;
+
+      const budgetAlert = document.getElementById("budget-alert");
+      if (state.budget > 0 && total > state.budget) {
+        budgetAlert.className = "alert-box over-budget";
+        budgetAlert.textContent = `Over budget by $${(total - state.budget).toFixed(2)} (Cap: $${state.budget.toFixed(2)})`;
+      } else {
+        budgetAlert.className = "alert-box";
+        budgetAlert.textContent = state.budget > 0
+          ? `Within budget! $${(state.budget - total).toFixed(2)} remaining of $${state.budget.toFixed(2)}`
+          : "No budget cap active";
+      }
+
+      const aisles = [...new Set(entries.map(([id]) => state.products.find(p => p.id === Number(id)).aisle))].sort();
+      document.getElementById("route-hint").textContent = aisles.length
+        ? `Optimal Aisle Route: ${aisles.join(" → ")}`
+        : "Optimal Aisle Route: Add items to generate route";
+
+      document.getElementById("checkout-btn").disabled = entries.length === 0;
+    }
+
+    document.getElementById("checkout-btn").addEventListener("click", () => {
+      const entries = Object.entries(state.cart);
+      if (!entries.length) return;
+      const now = new Date().toLocaleString();
+      let lines = [
+        "FRESHPULSE SMART SUPERMARKET",
+        `Receipt #FP-${Math.floor(100000 + Math.random() * 900000)}`,
+        `Date: ${now}`,
+        "--------------------------------"
+      ];
+      let sub = 0;
+      entries.forEach(([id, qty]) => {
+        const p = state.products.find(item => item.id === Number(id));
+        const lineTot = p.price * qty;
+        sub += lineTot;
+        lines.push(`${qty}x ${p.name} ($${lineTot.toFixed(2)})`);
+      });
+      const totalQty = entries.reduce((s, [, q]) => s + q, 0);
+      const bag = Math.ceil(totalQty / 5) * 0.10;
+      const tax = sub * 0.06;
+      const tot = sub + bag + tax;
+      lines.push("--------------------------------");
+      lines.push(`Subtotal: $${sub.toFixed(2)}`);
+      lines.push(`Eco-Bags: $${bag.toFixed(2)}`);
+      lines.push(`Tax (6%): $${tax.toFixed(2)}`);
+      lines.push(`TOTAL PAID: $${tot.toFixed(2)}`);
+      lines.push("Thank you for shopping smart!");
+
+      document.getElementById("receipt-text").textContent = lines.join("
+");
+      document.getElementById("receipt-area").style.display = "block";
+      state.cart = {};
+      renderAll();
+    });
+
+    document.getElementById("copy-receipt-btn").addEventListener("click", () => {
+      const text = document.getElementById("receipt-text").textContent;
+      navigator.clipboard.writeText(text);
+      document.getElementById("copy-receipt-btn").textContent = "Copied!";
+      setTimeout(() => {
+        document.getElementById("copy-receipt-btn").textContent = "Copy Digital Receipt";
+      }, 1500);
+    });
+
+    function renderInventory() {
+      const lowCount = state.products.filter(p => p.stock <= 6).length;
+      document.getElementById("low-badge").textContent = lowCount;
+
+      const tbody = document.getElementById("inventory-tbody");
+      tbody.innerHTML = state.products.map(p => {
+        const status = p.stock === 0
+          ? `<span class="stock out">Critical / Empty</span>`
+          : p.stock <= 6
+          ? `<span class="stock low">Low Stock</span>`
+          : `<span class="stock ok">Healthy</span>`;
+        return `
+          <tr>
+            <td>${p.sku}</td>
+            <td>${p.emoji} ${p.name}</td>
+            <td>${p.aisle}</td>
+            <td>$${p.price.toFixed(2)}</td>
+            <td><strong>${p.stock}</strong> units</td>
+            <td>${status}</td>
+            <td><button class="btn btn-secondary" onclick="restockItem(${p.id}, 10)">+10 Restock</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderCategories();
+      renderChecklist();
+      renderProducts();
+      renderCart();
+      renderInventory();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
